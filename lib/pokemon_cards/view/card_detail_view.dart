@@ -41,12 +41,15 @@ class CardDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(card.name)),
-      body: Column(
-        children: [
-          // Mitad superior: Imagen ampliada
-          Expanded(
-            flex: 1,
-            child: SizedBox(
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Mitad superior: Imagen ampliada
+            SizedBox(
+              height:
+                  MediaQuery.of(context).size.height *
+                  0.5, // Fixed height for image section
               width: double.infinity,
               child: CachedNetworkImage(
                 imageUrl: card.imageUrl,
@@ -57,11 +60,8 @@ class CardDetailView extends StatelessWidget {
                     const Icon(Icons.error, size: 50),
               ),
             ),
-          ),
-          // Mitad inferior: Metadatos
-          Expanded(
-            flex: 1,
-            child: Padding(
+            // Mitad inferior: Metadatos
+            Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,10 +111,10 @@ class CardDetailView extends StatelessWidget {
                   // Puedes añadir más detalles aquí
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
+            ), // Closing Padding
+          ], // Closing children list of main Column
+        ), // Closing main Column
+      ), // Closing SingleChildScrollView
     );
   }
 }

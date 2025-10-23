@@ -8,119 +8,113 @@ class CardListItem extends StatelessWidget {
 
   final PokemonCard card;
 
-  // Helper function to get color for card type (same as in CardDetailView)
-  Color _getTypeColor(String type) {
-    switch (type.toLowerCase()) {
-      case 'fire':
-        return Colors.red;
-      case 'water':
-        return Colors.blue;
-      case 'grass':
-        return Colors.green;
-      case 'lightning':
-        return Colors.yellow;
-      case 'psychic':
-        return Colors.purple;
-      case 'fighting':
-        return Colors.orange;
-      case 'darkness':
-        return Colors.brown;
-      case 'metal':
-        return Colors.grey;
-      case 'dragon':
-        return Colors.indigo;
-      case 'fairy':
-        return Colors.pinkAccent;
-      case 'colorless':
-        return Colors.teal;
-      default:
-        return Colors.grey;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      elevation: 4.0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => CardDetailView(card: card)),
-          );
-        },
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => CardDetailView(card: card)),
+        );
+      },
+      child: Card(
+        elevation: 4.0,
+        // Aumentamos el margen vertical para separar más las cartas
+        margin: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0),
+        ),
+
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(16.0), // Aumentado el padding interno
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Card Image
+              // --- 1. IMAGEN DE LA CARTA (Aumentamos altura) ---
               ClipRRect(
                 borderRadius: BorderRadius.circular(8.0),
                 child: CachedNetworkImage(
                   imageUrl: card.imageUrl,
-                  width: 80,
-                  height: 110,
+                  width: 80, // Mantener un buen ancho para que se vea bien
+                  height: 140, // ¡Aumentado! (ej: de 120 a 140)
                   fit: BoxFit.cover,
-                  placeholder: (context, url) => const Center(
-                    child: CircularProgressIndicator(strokeWidth: 1.5),
-                  ),
-                  errorWidget: (context, url, error) => const Icon(
-                    Icons.error_outline_rounded,
-                    color: Colors.red,
-                  ),
+                  placeholder: (context, url) => const SizedBox(
+                    width: 80, height: 140, child: Center(child: CircularProgressIndicator(strokeWidth: 2))), // Updated height
+                  errorWidget: (context, url, error) =>
+                      const Icon(Icons.broken_image, size: 50),
                 ),
               ),
-              const SizedBox(width: 16.0),
-              // Card Details
+              const SizedBox(width: 20), // Aumentamos la separación horizontal
+              // --- 2. DETALLES PRINCIPALES (Con más espacio vertical) ---
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment
+                      .center, // Centra verticalmente el contenido
                   children: [
+                    // Nombre y HP
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          // Added Expanded back
+                          child: Text(
+                            card.name,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            overflow: TextOverflow
+                                .ellipsis, // CRÍTICO: Trunca texto largo
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 8,
+                        ), // Pequeño espacio de separación
+                        // Badge de HP
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Text(
+                            'HP: ${card.hp ?? 'N/A'}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12), // Más espacio
+                    // Tipo
                     Text(
-                      card.name,
+                      'Tipo: ${card.supertype ?? 'Básico'}',
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 16.0,
+                        color: Colors.black87,
                       ),
                     ),
-                    const SizedBox(height: 4.0),
-                    if (card.hp != null)
-                      Text(
-                        'HP: ${card.hp}',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                    const SizedBox(height: 4.0),
-                    if (card.types != null && card.types!.isNotEmpty)
-                      Flexible(
-                        child: Wrap(
-                          spacing: 4.0,
-                          runSpacing: 2.0,
-                          children: card.types!
-                              .map(
-                                (type) => Chip(
-                                  label: Text(type),
-                                  backgroundColor: _getTypeColor(type),
-                                  labelStyle: const TextStyle(fontSize: 10, color: Colors.white),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      ),
+
+                    const SizedBox(height: 10), // Más espacio
+                    // Rareza
                     if (card.rarity != null)
                       Text(
-                        'Rarity: ${card.rarity}',
+                        'Rareza: ${card.rarity ?? 'Común'}',
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 16.0,
+                          color: Colors.black54,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
             ],
           ),
         ),

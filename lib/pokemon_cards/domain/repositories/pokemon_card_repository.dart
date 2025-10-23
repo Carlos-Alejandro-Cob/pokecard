@@ -4,5 +4,7 @@ abstract class PokemonCardRepository {
   Future<List<PokemonCard>> getCards({
     required int page,
     required int pageSize,
+    String? nameQuery,
+    String? typeFilter,
   });
 }
